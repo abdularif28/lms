@@ -54,7 +54,7 @@ export const clerkWebhooks = async (req, res) => {
   }
 };
 
-const stripeInstance = new Stripe(process.env.STRIPE_WEBHOOK_SECRET);
+const stripeInstance = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 export const stripeWebhooks = async (request, response) => {
   const sig = request.headers["stripe-signature"];
@@ -70,7 +70,6 @@ export const stripeWebhooks = async (request, response) => {
   } catch (err) {
     response.status(400).send(`Webhook Error: ${err.message}`);
   }
-
   // Handle the event
   switch (event.type) {
     case "payment_intent.succeeded": {
