@@ -1,6 +1,8 @@
 import { clerkClient } from "@clerk/express";
 import Course from "../models/Course.js";
 import { v2 as cloudinary } from "cloudinary";
+import { Purchase } from "../models/Purchase.js";
+import User from "../models/User.js";
 
 // update role to educator
 export const updateRoleToEducator = async (req, res) => {
@@ -112,10 +114,10 @@ export const getEnrolledStudentsData = async (req, res) => {
       courseId: { $in: courseIds },
       status: "completed",
     })
-      .populate("userId", "name", " imageUrl")
+      .populate("userId", "name imageUrl")
       .populate("courseId", "courseTitle");
 
-    const enrolledStudents = purchases.map((purchase) => ({
+    const enrolledStudents = purchase.map((purchase) => ({
       student: purchase.userId,
       courseTitle: purchase.courseId.courseTitle,
       purchaseDate: purchase.createdAt,

@@ -1,27 +1,59 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { AppContext } from "../../context/AppContext";
 import { Line } from "rc-progress";
 import Footer from "../../components/students/Footer";
+import { toast } from "react-toastify";
+import axios from "axios";
 
 const MyEnrollments = () => {
-  const { enrolledCourses, calculateCourseDuration, navigate } =
-    useContext(AppContext);
-  const [progressArray, setProgressArray] = useState([
-    { lectureCompleted: 2, totalLectures: 9 },
-    { lectureCompleted: 4, totalLectures: 9 },
-    { lectureCompleted: 3, totalLectures: 9 },
-    { lectureCompleted: 5, totalLectures: 9 },
-    { lectureCompleted: 7, totalLectures: 9 },
-    { lectureCompleted: 8, totalLectures: 9 },
-    { lectureCompleted: 2, totalLectures: 9 },
-    { lectureCompleted: 9, totalLectures: 9 },
-    { lectureCompleted: 5, totalLectures: 9 },
-    { lectureCompleted: 5, totalLectures: 9 },
-    { lectureCompleted: 7, totalLectures: 9 },
-    { lectureCompleted: 7, totalLectures: 9 },
-    { lectureCompleted: 9, totalLectures: 9 },
-    { lectureCompleted: 5, totalLectures: 9 },
-  ]);
+  const {
+    enrolledCourses,
+    calculateCourseDuration,
+    navigate,
+    userData,
+    fetchUserEnrolledCourses,
+    backendUrl,
+    getToken,
+    calculateNoOfLectures,
+  } = useContext(AppContext);
+  const [progressArray, setProgressArray] = useState([]);
+
+  const getCourseProgress = async () => {
+    try {
+      const token = await getToken();
+      const tempProgressArray = await Promise.all(
+        enrolledCourses.map(async (course) => {
+          const { data } = await axios.post(
+            `${backendUrl}/api/user/get-course-progress`,
+            { courseId: course._id },
+            { headers: { Authorization: `Bearer ${token}` } }
+          );
+
+          let totalLectures = calculateNoOfLectures(course);
+          const lectureCompleted = data.progressData
+            ? data.progressData.lectureCompleted.length
+            : 0;
+          return { totalLectures, lectureCompleted };
+        })
+      );
+      setProgressArray(tempProgressArray);
+    } catch (error) {
+      toast.error(error.message);
+    }
+  };
+  useEffect(() => {
+    console.log(progressArray)
+    if (userData) {
+      fetchUserEnrolledCourses();
+    }
+  }, [userData]);
+
+  useEffect(() => {
+    if (enrolledCourses.length > 0) {
+      getCourseProgress();
+    }
+  }, [enrolledCourses]);
+
   return (
     <>
       <div className="md:px-36 px-8 pt-10">
@@ -68,7 +100,7 @@ const MyEnrollments = () => {
                 </td>
                 <td className="px-4 py-3 max-sm:text-right">
                   <button
-                    className="px-3 sm:px-5 py-1.5 sm:py-2 bg-blue-600 max-sm:text-xs text-white"
+                    className="px-3 sm:px-5 py-1.5 sm:py-2 bg-blue-600 max-sm:text-xs text-white cursor-pointer"
                     onClick={() => navigate("/player/" + course._id)}
                   >
                     {progressArray[index] &&

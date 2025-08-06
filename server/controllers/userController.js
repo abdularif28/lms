@@ -42,7 +42,7 @@ export const purchaseCourse = async (req, res) => {
     const courseData = await Course.findById(courseId);
 
     if (!userData || !courseData) {
-      return res.json({ success: false, message: "Data Not Found" });
+      return res.json({ success: false, message: req.auth.userId + "-" + courseId });
     }
 
     const purchaseData = {
@@ -89,7 +89,7 @@ export const purchaseCourse = async (req, res) => {
 };
 
 // Update User Course Progress
-export const updateUserCourseProgress = async () => {
+export const updateUserCourseProgress = async (req,res) => {
   try {
     const userId = req.auth.userId;
     const { courseId, lectureId } = req.body;
